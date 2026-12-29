@@ -117,7 +117,9 @@ public class DomainMappingWriter {
                             .compareTo(hfpTstMaxPast) < 0
                     && Duration.between(event.getReceived_at().toInstant(), event.getTst().toInstant())
                             .compareTo(hfpTstMaxFuture) < 0) {
-                eventQueue.put(msgId, event);
+                synchronized (eventQueue) {
+                    eventQueue.put(msgId, event);
+                }
             } else {
                 log.warn("tst for {} was outside accepted range of -{} to +{} days", event, hfpTstMaxPast,
                         hfpTstMaxFuture);
